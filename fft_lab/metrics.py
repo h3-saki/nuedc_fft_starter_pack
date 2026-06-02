@@ -1,5 +1,5 @@
 import numpy as np
-#1.标量估计误差统计
+#1.标量误差统计
 def rmse( #均方根误差
     estimates: np.ndarray,
     truth: float | np.ndarray 

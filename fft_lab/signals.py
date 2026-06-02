@@ -54,6 +54,11 @@ def generate_test_signal(
         noise = np.sqrt(P_noise) * rng.standard_normal(len(sumed_signal))
         sumed_signal += noise
     #ADC采样部分
+    #数据切片
+    if len(sumed_signal) < adc.n_samples:
+        for i in range(adc.n_samples - len(sumed_signal)):
+            np.append(sumed_signal,0) #如果信号数小于采样点数,默认填充0
+    sumed_signal = sumed_signal[0:adc.n_samples]
     #处理超过采样范围的幅值,超过采样范围的复制设定为峰值(模拟削顶削底效应)
     for i in range(len(sumed_signal)):
         if sumed_signal[i] >= 1:
@@ -62,10 +67,9 @@ def generate_test_signal(
             sumed_signal[i] = -1
     
     #ADC量化采样
-    quantized_signal = np.zeros(len(t_seq))
+    quantized_signal = np.zeros(len(sumed_signal))
     for i in range(len(sumed_signal)):
         quantized_signal[i] = int(sumed_signal[i] * ((adc.quantized_acc - 1) // 2))
-
     #信号元数据字典
     signal_data = {
         "tone": tones,
