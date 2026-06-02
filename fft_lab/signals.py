@@ -27,7 +27,7 @@ class ADCParams:
     quantized_acc: int #量化精度
     fs_hz: float = 1e6 #采样率
     n_samples: int = 1024 #采样点数
-    sampled_time: int = 1 #采样时间,默认1s
+    sampled_time: int = 1000 #采样时间,单位ms,默认1s
 
 def generate_test_signal(
     tones: list[ToneParams],
@@ -36,7 +36,8 @@ def generate_test_signal(
 ) -> tuple[np.ndarray, dict]:
 #返回(信号数组,元信息字典)
     Ts = 1 / adc.fs_hz
-    t_seq = np.arange(0,adc.sampled_time,Ts)
+    samp_time = adc.sampled_time / 1000
+    t_seq = np.arange(0,samp_time,Ts)
     sumed_signal = np.zeros(len(t_seq))
     for i in tones: #返回信号加和
         sumed_signal += _WAVEFORM_GENERATORS[i.waveform](
