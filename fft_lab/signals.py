@@ -23,7 +23,7 @@ class ChannelParams:
 
 @dataclass
 class ADCParams:
-    adc_scale: float #adc量程
+    adc_scale: float #adc量程最大值
     quantized_acc: int #量化精度
     fs_hz: float = 1e6 #采样率
     n_samples: int = 1024 #采样点数

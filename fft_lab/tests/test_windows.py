@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import windows
 import signals
 
+"""窗函数特性测试脚本"""
 def get_db_spectrum(window: np.ndarray,oversample=127) -> np.ndarray: #获得窗函数dB谱
     linear_spectrum = np.abs(np.fft.fftshift(np.fft.fft(window, len(window)*oversample)))
     dB_spectrum = 20 * np.log10(np.maximum(linear_spectrum / np.max(linear_spectrum), 1e-300)) #转化为dB谱
