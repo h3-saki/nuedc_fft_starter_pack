@@ -1,6 +1,4 @@
 import numpy as np
-import matplotlib
-matplotlib.use("Qt5Agg")
 import matplotlib.pyplot as plt
 import sys
 from pathlib import Path
@@ -9,9 +7,9 @@ import signals
 import metrics
 
 def show_spectrum(generated_signal):
-    sample_pts = generated_signal[1]["adc"].n_samples
-    result_signal_seq = generated_signal[0]
-    fs = generated_signal[1]['adc'].fs_hz
+    sample_pts = generated_signal.adc_params.n_samples
+    result_signal_seq = generated_signal.signal_seq
+    fs = generated_signal.adc_params.fs_hz
     freq_axis = np.arange(0, (fs / 2), (fs / sample_pts))
     sig_spectrum = np.fft.fftshift(np.fft.fft(result_signal_seq, sample_pts))
     power_spectrum = np.abs(sig_spectrum)
@@ -65,12 +63,12 @@ result_signal_clean = signals.generate_test_signal(
         channel=channel_clean,
         adc=adc_params
         )
-time_seq = np.arange(0, result_signal[1]['adc'].n_samples, 1)
-plt.plot(time_seq,result_signal[0])
+time_seq = np.arange(0, result_signal.adc_params.n_samples, 1)
+plt.plot(time_seq,result_signal.signal_seq)
 plt.show()
-result_sig_snr = metrics.compute_snr(result_signal[0], result_signal_clean[0])
-result_sig_copy_snr = metrics.compute_snr(result_signal_copy[0], result_signal_clean[0])
-rev = metrics.signal_correlation(result_signal[0],result_signal_copy[0])
+result_sig_snr = metrics.compute_snr(result_signal.signal_seq, result_signal_clean.signal_seq)
+result_sig_copy_snr = metrics.compute_snr(result_signal_copy.signal_seq, result_signal_clean.signal_seq)
+rev = metrics.signal_correlation(result_signal.signal_seq,result_signal_copy.signal_seq)
 print("signal correlation = ", rev)
 print("sig_snr = ", result_sig_snr)
 print("sig_copy_snr = ", result_sig_copy_snr)

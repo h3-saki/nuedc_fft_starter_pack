@@ -1,5 +1,6 @@
 import numpy as np
 import scipy
+from dataclasses import dataclass
 
 def measure_coherent_gain (window: np.ndarray) -> float: #求相干增益，用于矫正幅值
     return float(np.mean(window))
@@ -33,9 +34,20 @@ _WINDOWS_GENERATORS = { #窗函数生成字典
         "flattop": lambda pts: scipy.signal.windows.flattop(pts, sym=False)
         }
 
+@dataclass
+class WindowData:
+    window_array: np.ndarray
+    coherent_gain: float
+    scalloping_loss: float
+
 #生成窗函数，窗类型接受：rect(矩形窗) | hann | hamming | blackmanharris | flattop
-def generate_window(type: str, pts: int) -> tuple[np.ndarray, float, float]:
+def generate_window(type: str, pts: int) -> WindowData:
     window_array = _WINDOWS_GENERATORS[type](pts)
     window_coherent_gain = measure_coherent_gain(window_array)
     window_scalloping_loss = measure_scalloping_loss(window_array, pts)
-    return (window_array, window_coherent_gain, window_scalloping_loss)
+    output_WindowData = WindowData(
+            window_array=window_array,
+            coherent_gain=window_coherent_gain,
+            scalloping_loss=window_scalloping_loss
+            )
+    return output_WindowData
