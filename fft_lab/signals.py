@@ -29,11 +29,18 @@ class ADCParams:
     n_samples: int = 1024 #采样点数
     sampled_time: int = 1000 #采样时间,单位ms,默认1s
 
+@dataclass
+class SignalData:
+    signal_seq: np.ndarray
+    tone_params: list[ToneParams]
+    channel_params: ChannelParams
+    adc_params: ADCParams
+
 def generate_test_signal(
     tones: list[ToneParams],
     channel: ChannelParams,
     adc: ADCParams 
-) -> tuple[np.ndarray, dict]:
+) -> SignalData:
 #返回(信号数组,元信息字典)
     Ts = 1 / adc.fs_hz
     samp_time = adc.sampled_time / 1000
@@ -70,11 +77,12 @@ def generate_test_signal(
     quantized_signal = np.zeros(len(sumed_signal))
     for i in range(len(sumed_signal)):
         quantized_signal[i] = int(sumed_signal[i] * ((adc.quantized_acc - 1) // 2))
-    #信号元数据字典
-    signal_data = {
-        "tone": tones,
-        "channel": channel,
-        "adc": adc
-    }
-    return (quantized_signal,signal_data)
+    #信号输出结构体
+    output_signal_data = SignalData(
+            signal_seq=quantized_signal,
+            tone_params=tones,
+            channel_params=channel,
+            adc_params=adc
+            )
+    return output_signal_data
     

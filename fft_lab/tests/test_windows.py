@@ -130,7 +130,7 @@ def double_tone_test(window: np.ndarray, coherent_gain: float, fs_hz:float, n_pt
                 adc=adc
                 )
         #fft后处理,通过相干增益进行幅度矫正,双边谱化为单边谱(实信号测试)
-        double_tone_spectrum = np.abs(np.fft.fftshift(np.fft.fft(double_tone[0] * window)))
+        double_tone_spectrum = np.abs(np.fft.fftshift(np.fft.fft(double_tone.signal_seq * window)))
         double_tone_spectrum /= coherent_gain
         double_tone_spectrum = double_tone_spectrum[n_pts // 2:]
         double_tone_spectrum *= 2
@@ -154,24 +154,24 @@ def window_benchmark(windows_list:list[str], fs_hz=1e6, n_pts=1024):#综合测�
         window = windows.generate_window(i, n_pts)
         print("=================================")
         print("window type:",i)
-        print("window coherent gain", window[1])#测相干增益
-        print("window scalloping loss", window[2])#测扇贝损失
-        window_db_spectrum = get_db_spectrum(window[0])
+        print("window coherent gain", window.coherent_gain)#测相干增益
+        print("window scalloping loss", window.scalloping_loss)#测扇贝损失
+        window_db_spectrum = get_db_spectrum(window.window_array)
         mainlobe_scale = measure_mainlobe_scale(window_db_spectrum)
         sidelobe_scale = measure_sidelobe_scale(window_db_spectrum)
         print("mainlobe width", mainlobe_scale)#测mainlobe宽度
         print("sidelobe scale", sidelobe_scale)#测mainlobe宽度
-        amp_decrease_figure = measure_amplitude_loss_curve(window[0], window[1])
+        amp_decrease_figure = measure_amplitude_loss_curve(window.window_array, window.coherent_gain)
         plt.plot(amp_decrease_figure[0],amp_decrease_figure[1])#画频偏-幅值曲线
         plt.xlabel('freq bias(bins)')
         plt.ylabel('amplitude loss(dB)')
         plt.show()
-        double_tone_test_result_aligned = double_tone_test(window[0], window[1],fs_hz, n_pts)#bin对齐的双音测试
+        double_tone_test_result_aligned = double_tone_test(window.window_array, window.coherent_gain,fs_hz, n_pts)#bin对齐的双音测试
         plt.plot(range(1,15), double_tone_test_result_aligned)
         plt.xlabel('freq interval(bins)')
         plt.ylabel('VPR')
         plt.show()
-        double_tone_test_result_unaligned = double_tone_test(window[0],window[1],fs_hz,n_pts,align_bin=False)
+        double_tone_test_result_unaligned = double_tone_test(window.window_array,window.coherent_gain,fs_hz,n_pts,align_bin=False)
         plt.plot(range(1,15), double_tone_test_result_unaligned)
         plt.xlabel('freq interval(bins)')
         plt.ylabel('VPR')
