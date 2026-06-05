@@ -6,6 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import signals
 import metrics
 
+"""波形生成测试"""
+
 def show_spectrum(generated_signal):
     sample_pts = generated_signal.adc_params.n_samples
     result_signal_seq = generated_signal.signal_seq
@@ -35,7 +37,7 @@ channel = signals.ChannelParams(
         )
 
 adc_params = signals.ADCParams(
-        adc_scale=2,#量程2V
+        adc_scale=2, #adc测量峰值2V
         quantized_acc=65536,#16bit adc
         fs_hz=1e6,#采样率1Mhz
         n_samples=1024,
