@@ -45,7 +45,7 @@ def freq_sweep_test (#单音扫频测试,用于测试算法修正后的频差和
             snr = offset
             offset = 0.3
         test_freq_offset = test_freq + (offset * bin_width) #生成偏移频谱信号
-        for i in range(1): #50次蒙特卡洛
+        for i in range(50): #50次蒙特卡洛
             #生成扫频测试信号
             signal_params = signals.ToneParams(
                     freq_hz=test_freq_offset,
@@ -129,11 +129,11 @@ def test_parabolic(window: str, fs_hz: float, n_pts: int):
     plt.show()
 
     plt.plot(snr_test_result.bias_axis, snr_test_result.freq_rmse)
-    plt.xlabel('freq bias(bins)')
+    plt.xlabel('SNR(dB)')
     plt.ylabel('freq rmse(Hz)')
     plt.show()
     plt.plot(snr_test_result.bias_axis, snr_test_result.amplitude_rmse / (2 ** 16))
-    plt.xlabel('freq bias(Hz)')
+    plt.xlabel('SNR(dB)')
     plt.ylabel('amplitude rmse(normalized)')
     plt.show()
 
