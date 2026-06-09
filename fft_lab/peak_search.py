@@ -9,17 +9,24 @@ def estimate_noise_floor(
         epsilon = 0.1 # dB收敛阈值
         ) -> float:
     mu = np.mean(spectrum_db)
-    sig = np.std(spectrum_db)
+    sigma = np.std(spectrum_db)
     for i in range(cycle_times):
-        for j in range(len(spectrum_db)):
-            if spectrum_db[j] > mu + k * sig:
-                spectrum_db[j] = 0
+        mask = spectrum_db <= mu + k * sigma
+        mu_new = np.mean(spectrum_db[mask])
+        sigma = np.std(spectrum_db[mask])
+        if np.abs(mu_new - mu) <= epsilon:
+            return float(mu_new)
+        else:
+            mu = mu_new
+    return float(mu)
+
 
 def find_peaks_above_noise(
         spectrum_db: np.ndarray,  #过滤频谱峰值,要求db谱
         margin_dB=6 #大于噪声底x dB才会判定为有效峰值
                            ) -> list[int]:
     peaks_index = []
+    noice_floor = estimate_noise_floor(spectrum_db)
     for i in range(len(spectrum_db)):
         if (
         spectrum_db[i-1] <= spectrum_db[i] #找局部极大值
