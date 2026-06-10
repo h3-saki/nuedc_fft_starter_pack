@@ -59,7 +59,7 @@ def measure_sidelobe_scale(db_spectrum: np.ndarray,oversample=127) -> float:#测
         if diff_positive[i] * diff_positive[i+1] <= 0 and i+1 > (mainlobe_scale * oversample * 1.5):
             sidelobe_index_positive = i + 1
             break
-    for i in range(len(diff_negative) - 1, 0, -1):
+    for i in range(len(diff_negative) - 1, -1, -1):
         if diff_negative[i] * diff_negative[i-1] <= 0 and i < (len(diff_negative) - (mainlobe_scale * oversample * 1.5)):
             sidelobe_index_negative = i - 1
             break
