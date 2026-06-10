@@ -31,7 +31,8 @@ _WINDOWS_GENERATORS = { #窗函数生成字典
         "hann": lambda pts: scipy.signal.windows.hann(pts, sym=False),
         "hamming": lambda pts: scipy.signal.windows.hamming(pts, sym=False),
         "blackmanharris": lambda pts: scipy.signal.windows.blackmanharris(pts, sym=False),
-        "flattop": lambda pts: scipy.signal.windows.flattop(pts, sym=False)
+        "flattop": lambda pts: scipy.signal.windows.flattop(pts, sym=False),
+        "blackman": lambda pts: scipy.signal.windows.blackman(pts, sym=False)
         }
 
 @dataclass
@@ -40,7 +41,7 @@ class WindowData:
     coherent_gain: float
     scalloping_loss: float
 
-#生成窗函数，窗类型接受：rect(矩形窗) | hann | hamming | blackmanharris | flattop
+#生成窗函数，窗类型接受：rect(矩形窗) | hann |blackman | hamming | blackmanharris | flattop
 def generate_window(type: str, pts: int) -> WindowData:
     window_array = _WINDOWS_GENERATORS[type](pts)
     window_coherent_gain = measure_coherent_gain(window_array)
