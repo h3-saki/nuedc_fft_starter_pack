@@ -1,4 +1,5 @@
 import numpy as np
+from collections import deque
 
 """频谱bin检索模块"""
 
@@ -37,3 +38,21 @@ def find_peaks_above_noise(
 
     return peaks_index
 
+def merge_neighboring_peaks(
+        spectrum_db: np.ndarray, #幅度谱
+        peaks_index: list[int], #局部极大值列表
+        treshold=3, #默认临近3个bin的频谱会被当作同一个处理
+        ) -> list[int]:
+    queue_left = deque()
+    left_supressed_list = [False for _ in range(len(peaks_index))] 
+    right_supressed_list = [False for _ in range(len(peaks_index))]
+    for i in range(len(peaks_index)):
+        if queue_left:#队列初始化
+            queue_left.append(peaks_index[i])
+        elif queue_left[0] < peaks_index[i] - treshold:
+            queue_left.popleft()#队首超出窗口长度，删除队首
+            if spectrum_db[queue_left[0]] < spectrum_db[peaks_index[i]]:
+                left_supressed_list[i] = True
+            if spectrum_db[queue_left[-1]] < spectrum_db[peaks_index[i]]:
+                queue_left.pop()
+            queue_left.append(i)
