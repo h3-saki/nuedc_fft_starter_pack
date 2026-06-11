@@ -1,37 +1,23 @@
 import numpy as np
-from collections import deque
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import window_sidelobe
 
 """频谱bin检索模块"""
 
 def get_db_spectrum(spectrum: np.ndarray) -> np.ndarray: #获得窗函数dB谱
-    dB_spectrum = 20 * np.log10(np.maximum(np.abs(spectrum / np.max(spectrum)), 1e-300)) #转化为dB谱
+    dB_spectrum = 20 * np.log10(np.maximum(np.abs(spectrum) / np.max(spectrum), 1e-300)) #转化为dB谱
     return dB_spectrum
 
 def estimate_noise_floor(
         spectrum: np.ndarray, #信号功率谱
-        cycle_times=3, #迭代次数，默认10轮
         k = 2.0, #σ裁剪系数
-        epsilon = 0.1 # dB收敛阈值
         ) -> float:
-    noice_floor = 0.0
     #中位数估计法
     mu_init = np.median(spectrum) / np.log(2)
-    mask_init = spectrum < mu_init * k #剔除明显信号
-    sigma_init = np.std(spectrum[mask_init])
-    # σ裁剪法
-    mu = mu_init
-    sigma = sigma_init
-    #print (20 * np.log10(np.abs(np.maximum(mu / np.max(spectrum), 1e-300))))
-    for _ in range(cycle_times):
-        mask = spectrum <= mu + k * sigma
-        mu_new = np.mean(spectrum[mask])
-        sigma_new = np.std(spectrum[mask])
-        if np.abs(mu_new - mu) / mu <= epsilon:
-            noice_floor = mu_new
-            break
-        else:
-            mu = mu_new
-            sigma = sigma_new
+    #noice_floor = np.mean(spectrum[mask_init])
+    noice_floor = mu_init
     noice_floor_db = 20 * np.log10(np.abs(np.maximum(noice_floor / np.max(spectrum), 1e-300)))
     return float(noice_floor_db)
 
@@ -54,43 +40,68 @@ def find_peaks_above_noise(
     return peaks_index
 
 def merge_neighboring_peaks(
+        window_type: str, #窗函数类型
         spectrum_db: np.ndarray, #幅度谱
         peaks_index: list[int], #局部极大值列表
-        threshold=3, #默认临近3个bin的频谱会被当作同一个处理
+        threshold=6.0, #增益,默认超过包络线多少的会被认为是有效信号
         ) -> list[int]:
-    peaks_index_merged = []
-    queue_left = deque()
-    queue_right = deque()
-    left_suppressed_list = [False for _ in range(len(peaks_index))] 
-    right_suppressed_list = [False for _ in range(len(peaks_index))]
-    for i in range(len(peaks_index)):
-        if not queue_left:#队列初始化
-            queue_left.append(peaks_index[i])
-        else:
-            while queue_left[0] <= peaks_index[i] - threshold:
-                queue_left.popleft()#队首超出窗口长度，删除队首
-            if spectrum_db[queue_left[0]] > spectrum_db[peaks_index[i]]:
-                left_suppressed_list[i] = True
-            while spectrum_db[queue_left[-1]] < spectrum_db[peaks_index[i]]:
-                queue_left.pop()
-            queue_left.append(peaks_index[i])
     
-    for i in range(len(peaks_index) - 1, -1, -1):
-        if not queue_right:
-            queue_right.append(peaks_index[i])
-        else:
-            while queue_right[0] >= peaks_index[i] + threshold:
-                queue_right.popleft()
-            if spectrum_db[queue_right[0]] >= spectrum_db[peaks_index[i]]:
-                right_suppressed_list[i] = True
-            while spectrum_db[queue_right[-1]] < spectrum_db[peaks_index[i]]:
-                queue_right.pop()
-            queue_right.append(peaks_index[i])
-
+    #寻找最大频谱峰值
+    max_peak_index = 0
     for i in range(len(peaks_index)):
-        if (left_suppressed_list[i] == False
-            and right_suppressed_list[i] == False):
+        if spectrum_db[peaks_index[max_peak_index]] < spectrum_db[peaks_index[i]]:
+            max_peak_index = i
+    peak_mask = [False for _ in range(len(peaks_index))]
+    #寻找左侧有效信号
+    max_sidelobe_index = peaks_index[max_peak_index]
+    max_sidelobe_amplitude = spectrum_db[max_sidelobe_index] 
+    peak_mask[max_peak_index] = True
+    for i in range(max_peak_index, -1 , -1):
+        delta = max_sidelobe_index - peaks_index[i]
+        window_envlope = window_sidelobe.get_envelope(window_type=window_type,delta=delta)
+        if spectrum_db[peaks_index[i]] > window_envlope + max_sidelobe_amplitude + threshold:
+            peak_mask[i] = True
+            if i-1 >= 0:
+                for j in range(i-1, np.maximum(i-10, -1), -1):
+                    delta_candidate = peaks_index[i] - peaks_index[j]
+                    window_envlope_candidate = window_sidelobe.get_envelope(window_type=window_type,delta=delta_candidate)
+                    if spectrum_db[peaks_index[i]] <= spectrum_db[peaks_index[j]] + window_envlope_candidate + threshold:
+                        peak_mask[i] = False
+                        break
+            window_envlope_candidate = window_sidelobe.get_envelope(window_type=window_type,delta=2)
+
+            #原来窗函数的旁瓣衰减小于新窗函数的旁瓣衰减,更换指标为新窗函数
+            if spectrum_db[peaks_index[i]] + window_envlope_candidate > max_sidelobe_amplitude + window_envlope:
+                max_sidelobe_index = peaks_index[i]
+                max_sidelobe_amplitude = spectrum_db[max_sidelobe_index]
+    
+    #寻找右侧有效信号
+    max_sidelobe_index = peaks_index[max_peak_index]
+    max_sidelobe_amplitude = spectrum_db[max_sidelobe_index]  
+    for i in range(max_peak_index, len(peaks_index)):
+        delta = peaks_index[i] - max_sidelobe_index
+        window_envlope = window_sidelobe.get_envelope(window_type=window_type,delta=delta)
+        if spectrum_db[peaks_index[i]] > window_envlope + max_sidelobe_amplitude + threshold:
+            peak_mask[i] = True
+            if i+1 < len(peaks_index):
+                for j in range(i+1, np.minimum(i+10, len(peaks_index))):
+                    delta_candidate = peaks_index[j] - peaks_index[i]
+                    window_envlope_candidate = window_sidelobe.get_envelope(window_type=window_type,delta=delta_candidate)
+                    test1 = spectrum_db[peaks_index[j]]
+                    test2 = spectrum_db[peaks_index[i]]
+                    if spectrum_db[peaks_index[i]] <= spectrum_db[peaks_index[j]] + window_envlope_candidate + threshold:
+                        peak_mask[i] = False
+                        break
+            window_envlope_candidate = window_sidelobe.get_envelope(window_type=window_type,delta=2)
+
+            #原来窗函数的旁瓣衰减小于新窗函数的旁瓣衰减,更换指标为新窗函数
+            window_envlope_compare = window_sidelobe.get_envelope(window_type=window_type,delta=delta+2)
+            if spectrum_db[peaks_index[i]] + window_envlope_candidate > max_sidelobe_amplitude + window_envlope_compare:
+                max_sidelobe_index = peaks_index[i]
+                max_sidelobe_amplitude = spectrum_db[max_sidelobe_index]
+
+    peaks_index_merged = []
+    for i in range(len(peaks_index)):
+        if peak_mask[i]:
             peaks_index_merged.append(peaks_index[i])
     return peaks_index_merged
-
-
