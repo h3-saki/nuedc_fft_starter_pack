@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import signals
-import metrics
 import windows
 import peak_search
 
@@ -15,13 +14,13 @@ def test_peak_search(
     single_tone = signals.ToneParams(
         freq_hz= (fs_hz / n_pts) * (n_pts // 20) + 0.5 * (fs_hz / n_pts), #模拟频谱泄漏
         amplitude=0.8, #归一化幅值,1.V
-        waveform='sine',
+        waveform='square',
         phase=0
         )
 
     channel = signals.ChannelParams(
-            snr_db=10,
-            seed=1919810
+            snr_db=30,
+            seed=114514
             )
 
     adc_params = signals.ADCParams(
@@ -53,6 +52,8 @@ def test_peak_search(
         result_bins[i] = spectrum[i]
 
     plt.plot(freq_axis, result_bins)
+    plt.xlabel("freq (Hz)")
+    plt.ylabel("amplitude")
     plt.show()
 test_peak_search(1e6, 1024)
 

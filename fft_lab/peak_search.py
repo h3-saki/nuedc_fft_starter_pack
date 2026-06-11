@@ -51,10 +51,7 @@ def peak_dominant_filtering( #支配滤波,用于排除假峰(假局部极大值
     peak_mask[current_peak_index] = True
     for i in range(1,len(peaks_index)):
         if peaks_index[i] - peaks_index[current_peak_index] <= dominance_radius:
-            #检测到主瓣半径内有比自己更大的值,以该值为中心进行计算
-            test1 = spectrum_db[peaks_index[i]]
-            test2 = spectrum_db[peaks_index[current_peak_index]]
-            
+            #检测到主瓣半径内有比自己更大的值,以该值为中心进行计算            
             if spectrum_db[peaks_index[i]] >= spectrum_db[peaks_index[current_peak_index]]:
                 peak_mask[i] = True
                 #如果后面有一个幅值差距很大的峰,则记当前谱线为假峰
