@@ -4,7 +4,7 @@ from dataclasses import dataclass
 """计算窗函数的旁瓣包络曲线"""
 
 #主瓣零-零半宽
-MAINLOBE_HALF = {
+_MAINLOBE_HALF = {
         'rect': 1,
         'hann': 2,
         'hamming': 2,
@@ -14,7 +14,7 @@ MAINLOBE_HALF = {
         }
 
 # 旁瓣峰值 LUT（dBc @ delta_bin），用于泄漏判别
-SIDELOBE_PEAKS = {
+_SIDELOBE_PEAKS = {
     "rect": [(1.5, -13.3), (2.5, -17.8), (3.5, -20.8),
                     (4.5, -22.9), (6, -26.0), (8, -28.2),
                     (10, -30.0), (15, -33.5)],
@@ -34,7 +34,7 @@ SIDELOBE_PEAKS = {
 }
 
 # 渐近衰减参数（dB/octave, 锚点 delta, 锚点 dBc）
-ASYMPTOTIC = {
+_ASYMPTOTIC = {
     "rect":       (6.0,  1.5, -13.3),
     "hann":              (18.0, 2,   -31.5),
     "hamming":           (6.0,  2,   -42.6),
@@ -52,9 +52,9 @@ class WindowProfile:
 #rect | hann | hamming | blackman | blackmanharris | flattop
 def get_window_profile(window_type:str) -> WindowProfile:
     return WindowProfile(
-            mainlobe_half=MAINLOBE_HALF[window_type],
-            sidelobe_peaks=SIDELOBE_PEAKS[window_type],
-            asymptotic=ASYMPTOTIC[window_type]
+            mainlobe_half=_MAINLOBE_HALF[window_type],
+            sidelobe_peaks=_SIDELOBE_PEAKS[window_type],
+            asymptotic=_ASYMPTOTIC[window_type]
             )
 
 def get_envelope(
