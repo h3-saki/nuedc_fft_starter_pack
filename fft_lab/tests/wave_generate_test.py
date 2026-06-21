@@ -12,11 +12,11 @@ def show_spectrum(generated_signal):
     sample_pts = generated_signal.adc_params.n_samples
     result_signal_seq = generated_signal.signal_seq
     fs = generated_signal.adc_params.fs_hz
-    freq_axis = np.arange(0, (fs / 2), (fs / sample_pts))
-    sig_spectrum = np.fft.fftshift(np.fft.fft(result_signal_seq, sample_pts))
+    freq_axis = np.arange(0, (fs / 2) + (fs / sample_pts), (fs / sample_pts))
+    sig_spectrum = np.fft.fft(result_signal_seq, sample_pts)
     power_spectrum = np.abs(sig_spectrum)
     #final_spectrum = np.abs(power_spectrum[0:sample_pts // 2]) + np.abs(sig_spectrum[sample_pts // 2:sample_pts])
-    final_spectrum = power_spectrum[sample_pts//2:sample_pts] * 2
+    final_spectrum = power_spectrum[:(sample_pts // 2) + 1] * 2
     final_spectrum[0] /= 2
     if sample_pts % 2 == 0:
         final_spectrum[-1] /= 2
