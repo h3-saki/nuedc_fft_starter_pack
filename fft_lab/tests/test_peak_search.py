@@ -38,16 +38,16 @@ def test_peak_search(
             )
     hann_window = windows.generate_window(type='hann', pts=n_pts) #加窗抑制泄漏
     signal_windowed = result_signal.signal_seq * hann_window.window_array
-    spectrum = np.abs(np.fft.fftshift(np.fft.fft(signal_windowed, n_pts)))
-    spectrum = spectrum[len(spectrum) // 2:]
+    spectrum = np.abs(np.fft.fft(signal_windowed, n_pts))
+    spectrum = spectrum[:(len(spectrum) // 2) + 1]
     spectrum *= 2 #拿到单边幅度谱
     spectrum_db = peak_search.get_db_spectrum(spectrum)
     peak_bins = peak_search.find_peaks_above_noise(spectrum=spectrum,margin_dB=10)
     peak_bins_merged = peak_search.merge_neighboring_peaks(window_type='hann', 
                                                            spectrum_db=spectrum_db, 
                                                            peaks_index=peak_bins)
-    freq_axis = np.arange(0, fs_hz / 2, fs_hz / n_pts)
-    result_bins = [0 for i in range(len(spectrum))]
+    freq_axis = np.arange(0, (fs_hz / 2) + fs_hz/n_pts , fs_hz / n_pts)
+    result_bins = [0 for _ in range(len(spectrum))]
     for i in peak_bins_merged:
         result_bins[i] = spectrum[i]
 

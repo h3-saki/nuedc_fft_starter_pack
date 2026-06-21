@@ -131,9 +131,9 @@ def double_tone_test(window: np.ndarray, coherent_gain: float, fs_hz:float, n_pt
                 adc=adc
                 )
         #fft后处理,通过相干增益进行幅度矫正,双边谱化为单边谱(实信号测试)
-        double_tone_spectrum = np.abs(np.fft.fftshift(np.fft.fft(double_tone.signal_seq * window)))
+        double_tone_spectrum = np.abs(np.fft.fft(double_tone.signal_seq * window))
         double_tone_spectrum /= coherent_gain
-        double_tone_spectrum = double_tone_spectrum[n_pts // 2:]
+        double_tone_spectrum = double_tone_spectrum[:(n_pts // 2) + 1]
         double_tone_spectrum *= 2
         #返回峰谷值
         max1_bin = np.argmax(double_tone_spectrum)
