@@ -2,10 +2,10 @@ import numpy as np
 import scipy
 from dataclasses import dataclass
 
-def measure_coherent_gain (window: np.ndarray) -> float: #求相干增益，用于矫正幅值
+def _measure_coherent_gain (window: np.ndarray) -> float: #求相干增益，用于矫正幅值
     return float(np.mean(window))
 
-def measure_scalloping_loss (window: np.ndarray,#求扇贝损失，用于检查数据的误差上限
+def _measure_scalloping_loss (window: np.ndarray,#求扇贝损失，用于检查数据的误差上限
                              N_fft: int,
                              n_sweep=500#扫频步长，越小越精确
                              ) -> float:
@@ -44,8 +44,8 @@ class WindowData:
 #生成窗函数，窗类型接受：rect(矩形窗) | hann |blackman | hamming | blackmanharris | flattop
 def generate_window(type: str, pts: int) -> WindowData:
     window_array = _WINDOWS_GENERATORS[type](pts)
-    window_coherent_gain = measure_coherent_gain(window_array)
-    window_scalloping_loss = measure_scalloping_loss(window_array, pts)
+    window_coherent_gain = _measure_coherent_gain(window_array)
+    window_scalloping_loss = _measure_scalloping_loss(window_array, pts)
     output_WindowData = WindowData(
             window_array=window_array,
             coherent_gain=window_coherent_gain,
