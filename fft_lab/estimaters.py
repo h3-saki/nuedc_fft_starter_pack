@@ -1,11 +1,6 @@
 import numpy as np
 from dataclasses import dataclass
 
-def get_db_spectrum(window: np.ndarray,oversample=127) -> np.ndarray: #获得窗函数dB谱
-    linear_spectrum = np.abs(np.fft.fftshift(np.fft.fft(window, len(window)*oversample)))
-    dB_spectrum = 20 * np.log10(np.maximum(linear_spectrum / np.max(linear_spectrum), 1e-300)) #转化为dB谱
-    return dB_spectrum
-
 @dataclass
 class EstimateData:
     freq_estimated: float
