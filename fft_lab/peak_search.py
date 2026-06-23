@@ -39,7 +39,7 @@ def find_peaks_above_noise(
 
     return peaks_index
 
-def peak_dominant_filtering( #支配滤波,用于排除假峰(假局部极大值)
+def _peak_dominant_filtering( #支配滤波,用于排除假峰(假局部极大值)
         peaks_index: list[int],
         spectrum_db: np.ndarray,
         dominance_radius = 10, #寻找范围
@@ -69,12 +69,12 @@ def peak_dominant_filtering( #支配滤波,用于排除假峰(假局部极大值
 
     return peaks_merged
 
-def minlobe_halfwidth_merge( #主瓣半宽合并
+def _minlobe_halfwidth_merge( #主瓣半宽合并
         peaks_index: list[int],
         spectrum_db: np.ndarray,
         radius=2 #主瓣宽度,可以通过window_sidelobe的get_window_profile方法查询
         ) -> list[int]:
-    return peak_dominant_filtering(
+    return _peak_dominant_filtering(
             peaks_index=peaks_index,
             spectrum_db=spectrum_db,
             dominance_radius=radius,
@@ -87,7 +87,7 @@ def merge_neighboring_peaks(
         peaks_index: list[int], #局部极大值列表
         ) -> list[int]:
     mainlobe_halfwidth = window_sidelobe.get_window_profile(window_type).mainlobe_half
-    peaks_index_meaged_mainlobe = minlobe_halfwidth_merge(
+    peaks_index_meaged_mainlobe = _minlobe_halfwidth_merge(
                                     peaks_index=peaks_index,
                                     spectrum_db=spectrum_db,
                                     radius=mainlobe_halfwidth
@@ -95,19 +95,19 @@ def merge_neighboring_peaks(
     if len(peaks_index) <= 5:
         return peaks_index_meaged_mainlobe
     elif len(peaks_index) <= 20:
-        peak_dominant_merged = peak_dominant_filtering(
+        peak_dominant_merged = _peak_dominant_filtering(
                 peaks_index=peaks_index_meaged_mainlobe,
                 spectrum_db=spectrum_db,
                 dominance_radius=15,
                 dominance_ratio=10
                 )
     else: #大于35dB采用宽合并
-        peaks_index_meaged_mainlobe = minlobe_halfwidth_merge(
+        peaks_index_meaged_mainlobe = _minlobe_halfwidth_merge(
                 peaks_index=peaks_index,
                 spectrum_db=spectrum_db,
                 radius=10
                 )
-        peak_dominant_merged = peak_dominant_filtering(
+        peak_dominant_merged = _peak_dominant_filtering(
                 peaks_index=peaks_index_meaged_mainlobe,
                 spectrum_db=spectrum_db,
                 dominance_radius=20,
