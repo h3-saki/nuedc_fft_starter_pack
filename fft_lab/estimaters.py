@@ -199,7 +199,7 @@ _AMP_METHODS = {
         }
 
 _AUTO_DELTA_METHODS = { #自动窗函数选择表
-        "rect": "cadan",
+        "rect": "candan",
         "hann": "granke",
         "hamming": "offelli",
         "blackman": "andria_blackman",
