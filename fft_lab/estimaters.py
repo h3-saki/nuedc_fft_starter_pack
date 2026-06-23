@@ -11,6 +11,19 @@ class EstimateData:
     freq_estimated: float
     amplitude_estimated: float
 
+def no_interp(#没有插值算法,模拟不加插值算法的情形
+        spectrum: np.ndarray,
+        peak_bin: int,
+        fs_hz: float,
+        n_pts: int,
+        coherent_gain:float
+        ) -> EstimateData:
+    output_EstimateData = EstimateData(
+            freq_estimated=peak_bin * (fs_hz / n_pts),
+            amplitude_estimated=spectrum[peak_bin] / (n_pts * coherent_gain)
+            )
+    return output_EstimateData
+
 def parabolic_interp(
                     spectrum: np.ndarray, #幅度谱,必须是线性幅度谱，不能是分贝谱
                      peak_bin: int, #峰值bin
@@ -27,8 +40,8 @@ def parabolic_interp(
     freq_delta = 0.5 * (y_minus1 - y_plus1) / (y_minus1 - 2 * y_0 + y_plus1)
     a = (y_minus1 + y_plus1 - 2 * y_0)#抛物线方程中的a
     y_peak = y_0 - a * (freq_delta ** 2)
-    freq_estimated_bin = (peak_bin + freq_delta) * fs_hz / n_pts
-    amplitude_estimated = y_peak / n_pts * coherent_gain
+    freq_estimated_bin = (peak_bin + freq_delta) * (fs_hz / n_pts)
+    amplitude_estimated = y_peak / (n_pts * coherent_gain)
     output_EstimateData = EstimateData(
             freq_estimated=freq_estimated_bin,
             amplitude_estimated=amplitude_estimated
