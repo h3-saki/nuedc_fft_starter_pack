@@ -6,23 +6,22 @@ def measure_coherent_gain (window: np.ndarray) -> float: #求相干增益，用�
 
 def measure_scalloping_loss (window: np.ndarray,#求扇贝损失，用于检查数据的误差上限
                              N_fft: int,
-                             oversample=128,#过采样倍数，减小栅栏效应对频率分辨率的影响
                              n_sweep=500#扫频步长，越小越精确
                              ) -> float:
     N = len(window)
     n = np.arange(N)
     k0 = N_fft // 4 #远离DC分量
     s = np.sin(2 * np.pi * k0 / N_fft * n)
-    X = np.fft.fft(s * window,n=N_fft*oversample)
+    X = np.fft.fft(s * window, n=N_fft)
     peak_ref = np.max(np.abs(X))
     min_peak = float('inf')
     peak = 0
     for offset in np.linspace(0, 1.0, n_sweep):
         s = np.sin(2 * np.pi * (k0 + offset) / N_fft * n)
-        X = np.fft.fft(s * window,n=N_fft*oversample)
+        X = np.fft.fft(s * window,n=N_fft)
         peak = np.max(np.abs(X))
-    if peak <= min_peak:
-        peak = min_peak
+        if peak <= min_peak:
+            min_peak = peak
     scalloping_loss = -20 * np.log10(min_peak / peak_ref)
     return float(scalloping_loss)
 
