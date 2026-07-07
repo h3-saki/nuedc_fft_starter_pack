@@ -155,8 +155,8 @@ def freqsweep_and_snr_test(algorithm: str, window: str, fs_hz: float, n_pts: int
 
 
 freqsweep_and_snr_test(
-        algorithm='auto',
-        window='hann',
+        algorithm='parabolic',
+        window='blackman',
         fs_hz=1.024e6,
         n_pts=1024
         )
