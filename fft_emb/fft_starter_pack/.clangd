@@ -1,0 +1,10 @@
+CompileFlags:
+  Add:
+    - "-std=c11"
+    - "-x"
+    - "c"
+    - "-I/home/h3_saki/Documents/Electronic_Engineering/dsp_library/fft_rebuild/fft_starter_pack"
+    - "-I/home/h3_saki/Documents/Electronic_Engineering/dsp_library/fft_rebuild/fft_emb/thirdparty/CMSIS-DSP/Include"
+    - "-I/home/h3_saki/Documents/Electronic_Engineering/dsp_library/fft_rebuild/fft_emb/thirdparty/CMSIS-DSP/PrivateInclude"
+    - "-I/home/h3_saki/Documents/Electronic_Engineering/dsp_library/fft_rebuild/fft_emb/thirdparty/CMSIS-DSP/CMSIS/Core/Include"
+    - "-DARM_MATH_LOOPUNROLL"
