@@ -1,3 +1,0 @@
-[submodule "fft_emb/thirdparty/CMSIS-DSP"]
-	path = fft_emb/thirdparty/CMSIS-DSP
-	url = https://github.com/ARM-software/CMSIS-DSP.git
