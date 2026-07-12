@@ -47,7 +47,7 @@ void find_peaks_above_noise(const float32_t *pDBspectrum, float32_t margin_dB,
                             uint32_t blockSize, uint32_t *pDst,
                             float32_t noise_floor) {
   uint32_t j = 0;
-  for (uint32_t i = 0; i < blockSize; i++) {
+  for (uint32_t i = 1; i < blockSize; i++) {
     if ((pDBspectrum[i - 1] <= pDBspectrum[i]) &&
         (pDBspectrum[i + 1] <= pDBspectrum[i]) &&
         (pDBspectrum[i] >= noise_floor + margin_dB)) {
@@ -64,14 +64,15 @@ void peak_dominant_filtering(uint32_t *pIndex, uint32_t dominance_radius,
                              const float32_t *pDBspectrum, float32_t *pBuffer) {
   memset(pBuffer, 0.0f, blockSize * sizeof(float32_t));
   uint32_t current_peak_index = 0;
-  for (int i = 1; i < blockSize / 4; i++) {
+  pBuffer[current_peak_index] = 1.0f;
+  for (uint32_t i = 1; i < blockSize / 4; i++) {
     uint32_t j = pIndex[i];
     if (j > 0) {
       uint32_t k = pIndex[current_peak_index];
       if (j - k <= dominance_radius) {
         if (pDBspectrum[j] >= pDBspectrum[k]) {
           pBuffer[i] = 1.0f;
-          if (pDBspectrum[j] - pDBspectrum[k] <= dominance_ratio)
+          if (pDBspectrum[k] - pDBspectrum[j] <= dominance_ratio)
             pBuffer[current_peak_index] = 0.0f;
           current_peak_index = i;
         }
@@ -98,7 +99,7 @@ void merge_neighboring_peaks(uint32_t *pIndex, uint32_t blockSize,
                              const float32_t *pDBspectrum, float32_t *pBuffer) {
   uint32_t peak_nums = 0;
   for (uint32_t i = 0; i < blockSize / 4; i++) {
-    if (pIndex[i] == 1)
+    if (pIndex[i] != 0)
       peak_nums += 1;
   }
   if (peak_nums <= 5) {
@@ -110,14 +111,13 @@ void merge_neighboring_peaks(uint32_t *pIndex, uint32_t blockSize,
     peak_dominant_filtering(pIndex, 15, 10.0f, blockSize, pDBspectrum, pBuffer);
   } else {
     mainlobe_halfwidth_merge(pIndex, 10, blockSize, pDBspectrum, pBuffer);
-    peak_dominant_filtering(pIndex, 20, 15.0f, blockSize, pDBspectrum, pBuffer);
+    peak_dominant_filtering(pIndex, 26, 15.0f, blockSize, pDBspectrum, pBuffer);
   }
 }
 
-void find_peaks(const float32_t *pSrc, const float32_t *pDBspectrum,
+void find_peaks(const float32_t *pDBspectrum, float32_t noise_floor,
                 uint32_t mainlobe_width, uint32_t blockSize,
                 float32_t margin_dB, uint32_t *pDst, float32_t *pBuffer) {
-  float32_t noise_floor = estimate_noise_floor(pSrc, blockSize, pBuffer);
   find_peaks_above_noise(pDBspectrum, margin_dB, blockSize, pDst, noise_floor);
   merge_neighboring_peaks(pDst, blockSize, mainlobe_width, pDBspectrum,
                           pBuffer);
