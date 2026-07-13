@@ -19,7 +19,7 @@
 #define AUTO 114
 #define PARABOLIC 115
 
-const float32_t WINDOW_COHERENT_GAIN[] = {1, 0.5, 0.54, 0.42, 0.35875, 0.2155};
+extern const float32_t WINDOW_COHERENT_GAIN[];
 
 typedef struct {
   float32_t freq_estimated;
@@ -31,5 +31,5 @@ EstimateData estimate_freq_amplitude_phase(const float32_t *pSrc,
                                            const uint32_t blockSize,
                                            const uint32_t peak_bin,
                                            const uint32_t fs_hz,
-                                           const int32_t window_type,
-                                           const int32_t algorithm_type);
+                                           const uint32_t window_type,
+                                           const uint32_t algorithm_type);

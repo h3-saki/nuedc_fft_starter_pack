@@ -1,6 +1,8 @@
 #include "estimaters.h"
 #include <math.h>
 
+const float32_t WINDOW_COHERENT_GAIN[] = {1, 0.5, 0.54, 0.42, 0.35875, 0.2155};
+
 float32_t estimate_phase(const float32_t angle, const float32_t freq_delta,
                          const uint32_t n_pts) {
   return angle - PI * freq_delta * (n_pts - 1) / n_pts;
@@ -119,7 +121,7 @@ float32_t delta_flattop_andria(const float32_t r, const float32_t alpha) {
 }
 
 float32_t _sinc_delta(const float32_t delta) {
-  return PI * delta / arm_sin_f32(delta);
+  return PI * delta / arm_sin_f32(PI * delta);
 }
 
 float32_t _m_plus_n_delta_square(const float32_t m, const float32_t n,
@@ -175,8 +177,8 @@ EstimateData estimate_freq_amplitude_phase(const float32_t *pSrc,
                                            const uint32_t blockSize,
                                            const uint32_t peak_bin,
                                            const uint32_t fs_hz,
-                                           const int32_t window_type,
-                                           const int32_t algorithm_type) {
+                                           const uint32_t window_type,
+                                           const uint32_t algorithm_type) {
   uint32_t n_pts = blockSize / 2;
   EstimateData out;
   if ((peak_bin == 0) || (peak_bin > n_pts - 2)) {
@@ -192,18 +194,6 @@ EstimateData estimate_freq_amplitude_phase(const float32_t *pSrc,
   switch (algorithm_type) {
   case PARABOLIC:
     return parabolic_interp(pSrc, peak_bin, fs_hz, blockSize, coherent_gain);
-  case AUTO:
-    switch (window_type) {
-    case RECT:
-      freq_delta = delta_rect_candan(pSrc, peak_bin);
-    case HANN:
-      ralpha = get_r_and_alpha(pSrc, peak_bin);
-      float32_t r = ralpha.r;
-      float32_t alpha = ralpha.alpha;
-      freq_delta = delta_hann_granke(r, alpha);
-    default:
-      return parabolic_interp(pSrc, peak_bin, fs_hz, blockSize, coherent_gain);
-    }
   case CANDAN:
     if (window_type != RECT) {
       out.amplitude_estimated = -114514.0f;
@@ -211,13 +201,32 @@ EstimateData estimate_freq_amplitude_phase(const float32_t *pSrc,
       return out;
     }
     freq_delta = delta_rect_candan(pSrc, peak_bin);
+    break;
+  case AUTO:
+    switch (window_type) {
+    case RECT:
+      freq_delta = delta_rect_candan(pSrc, peak_bin);
+      break;
+    case HANN:
+      ralpha = get_r_and_alpha(pSrc, peak_bin);
+      float32_t r = ralpha.r;
+      float32_t alpha = ralpha.alpha;
+      freq_delta = delta_hann_granke(r, alpha);
+      break;
+    default:
+      return parabolic_interp(pSrc, peak_bin, fs_hz, blockSize, coherent_gain);
+    }
   default:
+    if (algorithm_type == AUTO)
+      break; // 特殊情况排除
     ralpha = get_r_and_alpha(pSrc, peak_bin);
     float32_t r = ralpha.r;
     float32_t alpha = ralpha.alpha;
     freq_delta = _DELTA_METHODS[algorithm_type](r, alpha);
+    break;
   }
   amp_estimated = _AMP_METHODS[window_type](x_k0, freq_delta);
+  amp_estimated /= n_pts * coherent_gain;
   phase_estimated = estimate_phase(angle_ori, freq_delta, n_pts);
   out.freq_estimated = (peak_bin + freq_delta) * (fs_hz / (float32_t)n_pts);
   out.amplitude_estimated = amp_estimated;
