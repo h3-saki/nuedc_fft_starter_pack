@@ -3,3 +3,5 @@ test/__pycache__
 *.py[cod]
 *$py.class
 /fft_lab/.idea
+/fft_emb/fft_starter_pack/.vscode
+/.vscode
