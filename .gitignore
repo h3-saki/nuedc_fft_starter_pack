@@ -7,3 +7,5 @@ test/__pycache__
 /fft_emb/fft_starter_pack/.vscode
 /fft_emb/fft_starter_pack/data/data1.txt
 /fft_lab/tests/data0.txt
+/fft_emb/fft_starter_pack/test_estimater
+/fft_emb/fft_starter_pack/test_peak_search
