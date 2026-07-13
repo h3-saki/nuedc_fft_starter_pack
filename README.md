@@ -5,5 +5,4 @@
 
 # Usage
 [仿真部分](https://github.com/h3-saki/nuedc_fft_starter_pack/blob/main/fft_lab/README.md)
-
-嵌入式部分: 锐意制作中......
+[嵌入式部分](https://github.com/h3-saki/nuedc_fft_starter_pack/blob/main/fft_emb/fft_starter_pack/README.md)
