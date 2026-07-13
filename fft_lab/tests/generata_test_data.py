@@ -29,6 +29,9 @@ result_signal = signals.generate_test_signal(
     tones=[single_tone], channel=channel, adc=adc_params
 )
 hann_window = windows.generate_window(type="hann", pts=n_pts)
+print("signal_freq:" + str(result_signal.tone_params[0].freq_hz))
+print("signal_amp:" + str(result_signal.tone_params[0].amplitude))
+print("singal_phase:" + str(result_signal.tone_params[0].phase))
 signal_windowed = result_signal.signal_seq * hann_window.window_array
 signal_spectrum = np.fft.fft(signal_windowed, n_pts)
 f = open("data0.txt", "w", encoding="utf-8")
