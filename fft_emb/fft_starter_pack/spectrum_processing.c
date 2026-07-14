@@ -23,10 +23,10 @@ float32_t estimate_noise_floor(const float32_t *pSrc, uint32_t blockSize,
   if ((blockSize & (blockSize - 1)) != 0) {
     return 114514;
   }
-  arm_sort_instance_f32 *S;
+  arm_sort_instance_f32 S;
   memcpy(pBuffer, pSrc, blockSize * sizeof(float32_t));
-  arm_sort_init_f32(S, ARM_SORT_BITONIC, ARM_SORT_ASCENDING);
-  arm_sort_f32(S, pBuffer, pBuffer, blockSize);
+  arm_sort_init_f32(&S, ARM_SORT_BITONIC, ARM_SORT_ASCENDING);
+  arm_sort_f32(&S, pBuffer, pBuffer, blockSize);
   uint32_t middle_index = blockSize / 2; // 求中间索引
   float32_t median_val = pBuffer[middle_index];
   if ((blockSize % 2 == 0) && (middle_index != 0)) {
@@ -47,7 +47,7 @@ void find_peaks_above_noise(const float32_t *pDBspectrum, float32_t margin_dB,
                             uint32_t blockSize, uint32_t *pDst,
                             float32_t noise_floor) {
   uint32_t j = 0;
-  for (uint32_t i = 1; i < blockSize; i++) {
+  for (uint32_t i = 1; i < blockSize - 1; i++) {
     if ((pDBspectrum[i - 1] <= pDBspectrum[i]) &&
         (pDBspectrum[i + 1] <= pDBspectrum[i]) &&
         (pDBspectrum[i] >= noise_floor + margin_dB)) {
